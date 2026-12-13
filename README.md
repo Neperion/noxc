@@ -1,4 +1,4 @@
-# nox-bootstrap-py (archived)
+# noxc (archived)
 
 `noxc`, the first compiler of [Nox](https://github.com/Neperion/nox),
 written in Python (stage 0, about 20,000 lines). It compiled the first
@@ -22,7 +22,7 @@ folder):
 ```
 git clone https://github.com/Neperion/nox
 cd nox
-git clone https://github.com/Neperion/nox-bootstrap-py bootstrap/noxc
+git clone https://github.com/Neperion/noxc bootstrap/noxc
 python bootstrap/build.py --from python      # bin/nox, built by noxc then by itself
 PYTHONPATH=bootstrap python -m noxc run examples/hello.nox
 ```
