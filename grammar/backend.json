@@ -1,0 +1,82 @@
+{
+    "$comment": "Settings of the C backend. Read by bootstrap/noxc/codegen and bootstrap/noxc/__main__.py.",
+
+    "$c_keywords": "Names that must not be used verbatim as C identifiers (a '_' is appended). Also the C library's macros a name could collide with (`stdin`, `errno`).",
+    "c_keywords": [
+        "auto", "break", "case", "char", "const", "continue", "default", "do", "double",
+        "else", "enum", "extern", "float", "for", "goto", "if", "inline", "int", "long",
+        "register", "restrict", "return", "short", "signed", "sizeof", "static", "struct",
+        "switch", "typedef", "union", "unsigned", "void", "volatile", "while", "main",
+        "_Bool", "bool", "true", "false", "NULL",
+        "stdin", "stdout", "stderr", "errno", "assert", "offsetof", "alloca",
+        "isnan", "isinf", "isfinite", "signbit"
+    ],
+    "$reserved_fields": "Member names used by the generated layouts (tagged unions, arrays, optionals, slices).",
+    "reserved_fields": ["u", "tag", "a", "v", "has", "ptr", "len"],
+
+    "$callconv": "`proc.callconv(.name)` -> C attribute.",
+    "callconv": {
+        "C": "",
+        "c": "",
+        "winapi": "__attribute__((stdcall)) ",
+        "stdcall": "__attribute__((stdcall)) "
+    },
+
+    "$c_types": "The module import(\"c\"): C's types, each its own Nox type, written in C as `c`, with the size of the C type on the target. `bits` is a number or the name of a C size the target gives (`char`, `short`, `int`, `long`, `long long`, `pointer`); `signed` is a bool, or `char` for C's char, whose signedness depends on the target. `float` is a format in bits, or `long double` (the target's). `range` is the size C guarantees on every platform, [fewest bits, most bits]: implicit conversions use it, so code that compiles on one target compiles on all (`i16` into `c.int`, yes; `i32`, only with `c.int.from(x)`). `alias` makes the name the Nox type itself.",
+    "c_types": {
+        "char": {"c": "char", "bits": "char", "signed": "char", "range": [8, 8]},
+        "schar": {"c": "signed char", "bits": "char", "signed": true, "range": [8, 8]},
+        "uchar": {"c": "unsigned char", "bits": "char", "signed": false, "range": [8, 8]},
+        "short": {"c": "short", "bits": "short", "signed": true, "range": [16, 16]},
+        "ushort": {"c": "unsigned short", "bits": "short", "signed": false, "range": [16, 16]},
+        "int": {"c": "int", "bits": "int", "signed": true, "range": [16, 32]},
+        "uint": {"c": "unsigned int", "bits": "int", "signed": false, "range": [16, 32]},
+        "long": {"c": "long", "bits": "long", "signed": true, "range": [32, 64]},
+        "ulong": {"c": "unsigned long", "bits": "long", "signed": false, "range": [32, 64]},
+        "longlong": {"c": "long long", "bits": "long long", "signed": true, "range": [64, 64]},
+        "ulonglong": {"c": "unsigned long long", "bits": "long long", "signed": false, "range": [64, 64]},
+        "size_t": {"c": "size_t", "bits": "pointer", "signed": false, "range": [16, 64]},
+        "ssize_t": {"c": "ptrdiff_t", "bits": "pointer", "signed": true, "range": [16, 64]},
+        "ptrdiff_t": {"c": "ptrdiff_t", "bits": "pointer", "signed": true, "range": [16, 64]},
+        "intptr_t": {"c": "intptr_t", "bits": "pointer", "signed": true, "range": [16, 64]},
+        "uintptr_t": {"c": "uintptr_t", "bits": "pointer", "signed": false, "range": [16, 64]},
+        "float": {"c": "float", "float": 32},
+        "double": {"c": "double", "float": 64},
+        "longdouble": {"c": "long double", "float": "long double"},
+        "bool": {"alias": "bool"}
+    },
+    "$targets": "Targets noxc knows by name (`--target ARCH-OS`, Zig's spelling). The C compiler building for a target is the authority on its facts (`cc -dM -E`, bootstrap/noxc/target.py); these are used when there is none: `model` gives the sizes of short/int/long/long long/pointers (LP64, LLP64 or ILP32), `long_double` the format of C's long double in bits, `char_signed` whether C's char is signed (default true). `cc` lists the C compilers to try for it, and `clang` the triple for `clang --target=`, and `run` the programs that can run a program built for it on another machine (an emulator: `wine`, `qemu-aarch64`, ...).",
+    "targets": {
+        "x86_64-linux": {"model": "LP64", "long_double": 80, "cc": ["x86_64-linux-gnu-gcc"], "clang": "x86_64-linux-gnu", "run": ["qemu-x86_64"]},
+        "x86_64-windows": {"model": "LLP64", "long_double": 80, "cc": ["x86_64-w64-mingw32-gcc"], "clang": "x86_64-w64-mingw32", "run": ["wine"]},
+        "x86_64-macos": {"model": "LP64", "long_double": 80, "cc": [], "clang": "x86_64-apple-macos", "run": []},
+        "x86_64-freebsd": {"model": "LP64", "long_double": 80, "cc": [], "clang": "x86_64-unknown-freebsd", "run": []},
+        "x86-linux": {"model": "ILP32", "long_double": 80, "cc": ["i686-linux-gnu-gcc"], "clang": "i686-linux-gnu", "run": ["qemu-i386"]},
+        "x86-windows": {"model": "ILP32", "long_double": 80, "cc": ["i686-w64-mingw32-gcc"], "clang": "i686-w64-mingw32", "run": ["wine"]},
+        "aarch64-linux": {"model": "LP64", "long_double": 128, "char_signed": false, "cc": ["aarch64-linux-gnu-gcc"], "clang": "aarch64-linux-gnu", "run": ["qemu-aarch64"]},
+        "aarch64-macos": {"model": "LP64", "long_double": 64, "cc": [], "clang": "arm64-apple-macos", "run": []},
+        "aarch64-windows": {"model": "LLP64", "long_double": 64, "cc": ["aarch64-w64-mingw32-gcc"], "clang": "aarch64-w64-mingw32", "run": ["wine"]},
+        "arm-linux": {"model": "ILP32", "long_double": 64, "char_signed": false, "cc": ["arm-linux-gnueabihf-gcc"], "clang": "arm-linux-gnueabihf", "run": ["qemu-arm"]},
+        "riscv64-linux": {"model": "LP64", "long_double": 128, "char_signed": false, "cc": ["riscv64-linux-gnu-gcc"], "clang": "riscv64-linux-gnu", "run": ["qemu-riscv64"]},
+        "wasm32-wasi": {"model": "ILP32", "long_double": 128, "cc": [], "clang": "wasm32-wasi", "run": ["wasmtime"]}
+    },
+    "$cc": "C compiler invocation used by `noxc build`.",
+    "cc": {
+        "candidates": ["gcc", "cc", "clang"],
+        "flags": ["-std=gnu11", "-fwrapv", "-fno-strict-aliasing",
+                  "-Wno-unused-label", "-Wno-unused-variable", "-Wno-unused-but-set-variable",
+                  "-Wno-unused-value", "-Wno-unused-function", "-Wno-overflow", "-Wno-attributes"],
+        "mode_flags": {
+            "debug": ["-O0", "-g"],
+            "safe": ["-O2"],
+            "fast": ["-O3"],
+            "small": ["-Os", "-s"]
+        },
+        "$sanitize_flags": "Added with --sanitize (after -fsanitize=LIST): readable stack traces, and UB stops the program.",
+        "sanitize_flags": ["-fno-omit-frame-pointer", "-fno-sanitize-recover=undefined"],
+        "libs": ["-lm"]
+    },
+
+    "$exit_codes": "Exit code of a program that panics.",
+    "panic_exit_code": 134
+}

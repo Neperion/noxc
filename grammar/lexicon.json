@@ -1,0 +1,184 @@
+{
+    "$comment": "Lexical definition of Nox. Read by bootstrap/noxc/syntax/lexer.py. Patterns are Python regular expressions. No token spans lines, so every line is tokenized on its own.",
+    "keywords": [
+        "align",
+        "and",
+        "break",
+        "by",
+        "compl",
+        "continue",
+        "defer",
+        "do",
+        "else",
+        "export",
+        "extern",
+        "false",
+        "for",
+        "if",
+        "in",
+        "linksection",
+        "mut",
+        "namespace",
+        "noalias",
+        "null",
+        "or",
+        "orelse",
+        "proc",
+        "return",
+        "static",
+        "struct",
+        "switch",
+        "true",
+        "try",
+        "undefined",
+        "union",
+        "using",
+        "volatile",
+        "while",
+        "with"
+    ],
+    "symbols": [
+        "!",
+        "!=",
+        "%",
+        "%=",
+        "&",
+        "&=",
+        "(",
+        ")",
+        "*",
+        "*=",
+        "+",
+        "+=",
+        ",",
+        "-",
+        "-=",
+        "->",
+        ".",
+        "..",
+        "..=",
+        "/",
+        "/=",
+        ":",
+        ";",
+        "<",
+        "<<",
+        "<<=",
+        "<=",
+        "=",
+        "==",
+        "=>",
+        ">",
+        ">>",
+        ">>=",
+        ">=",
+        "?",
+        "[",
+        "]",
+        "^",
+        "^=",
+        "{",
+        "|",
+        "|=",
+        "}",
+        "~"
+    ],
+    "line_comment": "//",
+    "$tokens": "Tried in this order at each position (after symbols are excluded by the patterns). `FSTRING` only matches the opening `f\"`; the lexer scans the rest so that interpolations can nest. FLOAT patterns are skipped right after '.', so `t.0.1` is two tuple accesses.",
+    "tokens": [
+        {
+            "kind": "SLABEL",
+            "pattern": "@@\"(?:[^\"\\\\]|\\\\.)*\""
+        },
+        {
+            "kind": "QIDENT",
+            "pattern": "@\"(?:[^\"\\\\]|\\\\.)*\""
+        },
+        {
+            "kind": "LABEL",
+            "pattern": "@[A-Za-z0-9_]+"
+        },
+        {
+            "kind": "FSTRING",
+            "pattern": "f\""
+        },
+        {
+            "kind": "RAW",
+            "pattern": "`(?:[^`]|``)*`"
+        },
+        {
+            "kind": "STRING",
+            "pattern": "\"(?:[^\"\\\\]|\\\\.)*\""
+        },
+        {
+            "kind": "CHAR",
+            "pattern": "'(?:[^'\\\\]|\\\\.)*'"
+        },
+        {
+            "kind": "FLOAT",
+            "pattern": "0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*(?:\\.[0-9A-Fa-f](?:_?[0-9A-Fa-f])*)?[Pp][+-]?[0-9]+"
+        },
+        {
+            "kind": "FLOAT",
+            "pattern": "0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*\\.[0-9A-Fa-f](?:_?[0-9A-Fa-f])*"
+        },
+        {
+            "kind": "INT",
+            "pattern": "0x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*"
+        },
+        {
+            "kind": "INT",
+            "pattern": "0b[01](?:_?[01])*"
+        },
+        {
+            "kind": "INT",
+            "pattern": "0o[0-7](?:_?[0-7])*"
+        },
+        {
+            "kind": "FLOAT",
+            "pattern": "[0-9](?:_?[0-9])*(?:\\.[0-9](?:_?[0-9])*)?[Ee][+-]?[0-9]+"
+        },
+        {
+            "kind": "FLOAT",
+            "pattern": "[0-9](?:_?[0-9])*\\.[0-9](?:_?[0-9])*"
+        },
+        {
+            "kind": "INT",
+            "pattern": "[0-9](?:_?[0-9])*"
+        },
+        {
+            "kind": "IDENT",
+            "pattern": "[A-Za-z_][A-Za-z0-9_]*"
+        }
+    ],
+    "$escapes": "Character after a backslash -> byte value. \\xNN and \\u{N} use the patterns below. Raw strings (backticks) have no escapes; a doubled backtick is one backtick.",
+    "escapes": {
+        "n": 10,
+        "r": 13,
+        "t": 9,
+        "\\": 92,
+        "'": 39,
+        "\"": 34,
+        "{": 123,
+        "}": 125,
+        "0": 0
+    },
+    "hex_escape": "x([0-9A-Fa-f]{2})",
+    "unicode_escape": "u\\{([0-9A-Fa-f]{1,6})\\}",
+    "$format_spec": "The part after '#' inside an f-string interpolation: [align][+][0][width][_][.precision][type][#]",
+    "format_spec": "([<>^])?(\\+)?(0)?([0-9]+)?(_)?(?:\\.([0-9]+))?([dxXbocefgaAs?p])?(#)?",
+    "$modifiers": "Words that can follow `struct.`, `union.`, `proc.` and `static.` (`struct.packed`, `union.tag(u8)`, `proc.callconv(.C)`, `static.thread`).",
+    "modifiers": {"struct": ["ordered", "packed"], "union": ["raw", "tag"], "proc": ["callconv", "inline", "noinline"], "static": ["thread"]},
+    "$highlight": "Editor highlighting groups (tools/editors.py). Every keyword must be in exactly one group; `extra_types` are type names that are not keywords.",
+    "highlight": {
+        "declaration": ["namespace", "proc", "struct", "union"],
+        "conditional": ["if", "else", "switch", "do", "with"],
+        "loop": ["for", "while", "in", "by"],
+        "flow": ["break", "continue", "defer", "return", "try"],
+        "operator": ["and", "or", "orelse"],
+        "import": ["using", "export"],
+        "literals": ["false", "null", "true", "undefined"],
+        "modifiers": ["align", "compl", "extern", "mut", "noalias", "static", "volatile"],
+        "extra_types": ["bool", "type", "str", "Self", "int"]
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "$comment": "Builtin types. Read by bootstrap/noxc/sema/types.py. `c` is the C spelling, `bits` the value width, `suffix` the C literal suffix of float constants. For floats, `precision` is the number of significant bits (an integer type converts to a float implicitly when the float holds all its values: up to `precision` bits, plus a sign) and `max_exp` the largest power of two below the maximum.",
+
+    "integers": [
+        {"name": "i8", "bits": 8, "signed": true, "c": "int8_t"},
+        {"name": "i16", "bits": 16, "signed": true, "c": "int16_t"},
+        {"name": "i32", "bits": 32, "signed": true, "c": "int32_t"},
+        {"name": "i64", "bits": 64, "signed": true, "c": "int64_t"},
+        {"name": "i128", "bits": 128, "signed": true, "c": "__int128"},
+        {"name": "u8", "bits": 8, "signed": false, "c": "uint8_t"},
+        {"name": "u16", "bits": 16, "signed": false, "c": "uint16_t"},
+        {"name": "u32", "bits": 32, "signed": false, "c": "uint32_t"},
+        {"name": "u64", "bits": 64, "signed": false, "c": "uint64_t"},
+        {"name": "u128", "bits": 128, "signed": false, "c": "unsigned __int128"},
+        {"name": "isize", "bits": 64, "signed": true, "c": "intptr_t"},
+        {"name": "usize", "bits": 64, "signed": false, "c": "size_t"}
+    ],
+
+    "floats": [
+        {"name": "f16", "bits": 16, "c": "_Float16", "suffix": "", "precision": 11, "max_exp": 16},
+        {"name": "f32", "bits": 32, "c": "float", "suffix": "f", "precision": 24, "max_exp": 128},
+        {"name": "f64", "bits": 64, "c": "double", "suffix": "", "precision": 53, "max_exp": 1024},
+        {"name": "f80", "bits": 80, "c": "long double", "suffix": "L", "precision": 64, "max_exp": 16384},
+        {"name": "f128", "bits": 128, "c": "__float128", "suffix": "Q", "precision": 113, "max_exp": 16384}
+    ],
+
+    "$comptime": "The type that only exists at compile time of integer literals and constants (`int`).",
+    "comptime_int": "int",
+
+    "$defaults": "Rust-like defaults: a runtime local of a compile-time number (an `int`, or a float literal) whose type nothing determines gets these (`i32`, `f64`); a range capture defaults to `range`.",
+    "defaults": {"int": "i32", "float": "f64", "range": "usize"},
+
+    "$odd_ints": "iN / uN for any N in this range are accepted; they are stored in the next C integer type.",
+    "odd_int_max_bits": 128
+}

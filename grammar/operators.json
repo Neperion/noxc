@@ -1,0 +1,45 @@
+{
+    "$comment": "Operator precedence of Nox. Read by bootstrap/noxc/syntax/parser.py and bootstrap/noxc/codegen/expr.py.",
+
+    "$levels": "From loosest to tightest. The parser's binding power of a level is its index + 1.",
+    "levels": [
+        "assign", "control", "range", "or", "and", "bind", "compare",
+        "bitor", "bitxor", "bitand", "shift", "add", "mul", "decl", "prefix", "postfix"
+    ],
+
+    "$binary": "Left associative infix operators and their level. `orelse` sits with `|` as in Zig.",
+    "binary": {
+        "*": "mul", "/": "mul", "%": "mul",
+        "+": "add", "-": "add",
+        "<<": "shift", ">>": "shift",
+        "&": "bitand", "^": "bitxor", "|": "bitor", "orelse": "bitor",
+        "==": "compare", "!=": "compare", "<": "compare", ">": "compare", "<=": "compare", ">=": "compare",
+        "and": "and", "or": "or"
+    },
+
+    "$assign": "Right associative, lowest level. `x op= y` is `x = x op y`.",
+    "assign": ["=", "*=", "/=", "%=", "+=", "-=", "<<=", ">>=", "&=", "^=", "|="],
+
+    "prefix": ["-", "~", "!"],
+    "range": ["..", "..="],
+
+    "$classes": "Semantic groups used by the type checker.",
+    "classes": {
+        "arithmetic": ["+", "-", "*", "/", "%"],
+        "bitwise": ["&", "|", "^", "<<", ">>"],
+        "shift": ["<<", ">>"],
+        "ordering": ["<", ">", "<=", ">="],
+        "equality": ["==", "!="],
+        "logical": ["and", "or"]
+    },
+
+    "$modes": "Integer arithmetic in other modes than \"panic on overflow\", as namespaces of every integer type: `i32.wrapping.add(a, b)` (the low bits of the exact result), `u8.saturating.sub(a, b)` (clamped to the type's range), `i32.checked.mul(a, b)` (an optional: null when the result doesn't fit). Names are those of `builtin.Operation`.",
+    "modes": {
+        "wrapping": ["add", "sub", "mul", "neg"],
+        "saturating": ["add", "sub", "mul", "shl"],
+        "checked": ["add", "sub", "mul", "neg"]
+    },
+
+    "$c": "C spelling of operators that differ from Nox.",
+    "c": {"and": "&&", "or": "||"}
+}
