@@ -479,8 +479,11 @@ class Compiler(ComptimeMixin, ExprMixin, AccessMixin, CallMixin, IntrinsicMixin,
                                                  self.tgt)
         except (RuntimeError, OSError) as e:
             self.err(f"cannot import the C header '{path}': {e}", pos)
+        # a header's asm label is the symbol itself, with the target's prefix
+        # for C names (macOS: `_accept`); the C names it without (NOX_SYM)
+        prefixed = self.tgt.name.endswith('-macos')
         for n, label in symbols.items():
-            self.c_symbols[(name, n)] = label
+            self.c_symbols[(name, n)] = label[1:] if prefixed and label.startswith('_') else label
         mv = self.load_source(src, name, lint=False)
         mv.name = path
         return mv
